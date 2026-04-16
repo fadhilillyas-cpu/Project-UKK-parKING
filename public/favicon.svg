@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="gradientP" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  
+  <rect width="256" height="256" rx="64" fill="url(#gradientP)" />
+  
+  <!-- Stylized "P" -->
+  <path d="M96 64 h40 c44 0 56 20 56 48 c0 28 -12 48 -56 48 h-16 v32 c0 8 -8 16 -16 16 s-16 -8 -16 -16 v-112 c0 -8 8 -16 16 -16 z m24 64 h16 c20 0 24 -10 24 -16 c0 -6 -4 -16 -24 -16 h-16 v32 z" 
+        fill="#ffffff" 
+        filter="url(#shadow)" />
+</svg>

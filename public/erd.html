@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERD Sistem Parkir (Ultra Rapi)</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f1f5f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 95vw;
+            box-sizing: border-box;
+            overflow-x: auto;
+        }
+        h1 {
+            color: #0f172a;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+        p.subtitle {
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 13px;
+        }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+        .mermaid svg {
+            min-width: 1000px;
+            max-width: 100% !important;
+            height: auto !important;
+        }
+        .btn-print {
+            margin-bottom: 20px;
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(2, 132, 199, 0.2);
+        }
+        .btn-print:hover {
+            background-color: #0369a1;
+            transform: translateY(-1px);
+        }
+        @media print {
+            body { background-color: white; padding: 0; }
+            .btn-print, h1, p.subtitle { display: none; }
+            .container { box-shadow: none; padding: 0; max-width: none; border-radius: 0; }
+            .mermaid svg { width: 100vw !important; height: auto !important; }
+        }
+    </style>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#e0f2fe',
+                primaryTextColor: '#0f172a',
+                primaryBorderColor: '#38bdf8',
+                lineColor: '#64748b',
+                secondaryColor: '#f1f5f9',
+                tertiaryColor: '#fff',
+                fontFamily: 'arial'
+            },
+            securityLevel: 'loose',
+            er: {
+                layoutDirection: 'LR', /* Left To Right untuk menjamin tidak tumpang tindih vertikal */
+                diagramPadding: 30,
+                minEntityWidth: 160,
+                minEntityHeight: 80,
+                entityPadding: 25,
+                stroke: 'gray',
+                fontSize: 14
+            }
+        });
+    </script>
+</head>
+<body>
+    <button class="btn-print" onclick="window.print()">Simpan sebagai PDF Resolusi Tinggi (Lebar)</button>
+    
+    <div class="container">
+        <h1>Entity Relationship Diagram (Sistem Parkir)</h1>
+        <p class="subtitle">Layout Horizontal - Desain bebas tabrakan garis, sangat direkomendasikan untuk layar PPT (Rasio 16:9).</p>
+        
+        <div class="mermaid">
+erDiagram
+    %% Blok Data Master & Referensi (Diurutkan agar rapi ke kanan)
+    tb_area_parkir {
+        int id_area PK
+        string nama_area
+        int kapasitas
+        int terisi
+        enum status "tersedia, penuh"
+    }
+    tb_tarif {
+        int id_tarif PK
+        enum jenis_kendaraan "motor, mobil, lainnya"
+        decimal tarif_per_jam
+    }
+    tb_kendaraan {
+        int id_kendaraan PK
+        string kode_unik UK
+        string plat_nomor "nullable"
+        longText foto_kendaraan "nullable"
+        string jenis_kendaraan 
+        string warna
+        string pemilik
+        int id_user FK
+    }
+
+    %% Blok Utama / Pusat Logika 
+    tb_gerbang {
+        int id_gerbang PK
+        string nama_gerbang
+        enum tipe "masuk, keluar"
+        enum status "buka, tutup"
+        enum jenis_kendaraan "motor, mobil"
+        datetime buka_hingga
+        int id_area FK
+    }
+    tb_transaksi {
+        int id_parkir PK
+        int id_kendaraan FK
+        datetime waktu_masuk
+        datetime waktu_keluar "nullable"
+        int id_tarif FK
+        int durasi_jam
+        decimal biaya_total
+        decimal denda
+        enum status "masuk, keluar"
+        string token_download UK
+        int id_user FK
+        int id_area FK
+    }
+
+    %% Blok User & Insiden / Log (Melipir agar tidak memotong garis di tengah)
+    tb_user {
+        int id_user PK
+        string nama_lengkap
+        string username
+        string password
+        enum role "admin, petugas, pemilik, gate"
+        int id_gerbang FK "nullable"
+    }
+    tb_kehilangan_tiket {
+        int id_kehilangan PK
+        int id_transaksi FK
+        string nama_pelapor
+        string no_identitas
+        string no_stnk
+        longText foto_stnk
+        longText foto_ktp
+        decimal denda
+        int id_petugas FK
+    }
+    tb_darurat {
+        int id_darurat PK
+        string lokasi
+        enum status "baru, ditangani"
+        int ditangani_oleh FK "nullable"
+    }
+    tb_lockdown {
+        int id_lockdown PK
+        string plat_kendaraan_hilang "nullable"
+        enum status "aktif, selesai"
+        int diaktifkan_oleh FK
+        int diselesaikan_oleh FK "nullable"
+        datetime waktu_selesai "nullable"
+    }
+    tb_log_aktivitas {
+        int id_log PK
+        int id_user FK
+        datetime waktu
+        string ip_address
+    }
+
+    %% DEFINISI RELASI - Urutan ini diatur hati-hati agar mesin render membuat garis horizontal lurus
+    
+    %% Alur 1: Area -> Gerbang -> User
+    tb_area_parkir ||--o{ tb_gerbang : "Pengaksesan"
+    tb_gerbang |o--o| tb_user : "Mode Akses Kiosk"
+
+    %% Alur 2: 3 Entitas Utama -> Transaksi
+    tb_area_parkir ||--o{ tb_transaksi : "Lokasi Terparkir"
+    tb_tarif ||--o{ tb_transaksi : "Penerapan Skema"
+    tb_kendaraan ||--o{ tb_transaksi : "Melakukan Parkir"
+
+    %% Alur 3: Transaksi -> User -> Log / Kendaraan
+    tb_transaksi }o--|| tb_user : "Diproses Oleh"
+    tb_kendaraan }o--|| tb_user : "Didaftarkan Oleh"
+    tb_transaksi ||--o| tb_kehilangan_tiket : "Insiden Hilang Karcis"
+
+    %% Alur 4: User -> Keamanan & Log (Tidak melewati tengah layar)
+    tb_user ||--o{ tb_kehilangan_tiket : "Investigasi"
+    tb_user ||--o{ tb_darurat : "Responden Bantuan"
+    tb_user ||--o{ tb_lockdown : "Manajer Protokol Keamanan"
+    tb_user ||--o{ tb_log_aktivitas : "Terekam Aktivitasnya"
+        </div>
+    </div>
+</body>
+</html>
